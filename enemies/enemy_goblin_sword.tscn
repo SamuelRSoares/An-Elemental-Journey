@@ -271,6 +271,7 @@ bg_color = Color(0.7568364, 0.16455191, 0.17140314, 1)
 
 [node name="EnemyGoblinSword" type="CharacterBody2D" groups=["Enemy"]]
 script = ExtResource("1_7w5j5")
+health = 100
 drop_item_scene = ExtResource("2_etwt8")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]

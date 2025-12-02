@@ -5,7 +5,11 @@ extends CharacterBody2D
 @export var speed: float = 200.0
 @export var max_health: int = 100
 @export var attack_damage: int = 20
-@export var fire_damage: int = 40 # DANO DO FOGO
+signal player_died
+
+# --- NOVO: Referência para a cena da Bola de Fogo ---
+# ARRASTE A CENA fire_projectile.tscn PARA CA NO INSPECTOR
+@export var projectile_scene: PackedScene 
 
 # --- Controle de Knockback ---
 var knockback_vector: Vector2 = Vector2.ZERO
@@ -27,14 +31,14 @@ signal health_changed(new_health)
 
 # --- Variáveis de Estado ---
 var current_health: int
-var last_move_vector: Vector2 = Vector2(0, 1)
+var last_move_vector: Vector2 = Vector2(0, 1) # Padrão para baixo/direita
 var is_attacking: bool = false
 var enemies_hit_this_attack: Array = [] 
 var default_sprite_scale: Vector2 
 
-# --- NOVO: Estado do Poder de Fogo ---
+# --- Estado do Poder de Fogo ---
 var has_fire_power: bool = false
-var current_attack_type: String = "normal" # pode ser "normal" ou "fire"
+var current_attack_type: String = "normal"
 
 func _ready():
 	print("[Player LOG] Player inicializando...")
@@ -71,7 +75,7 @@ func _physics_process(_delta: float) -> void:
 		start_attack("normal")
 		return 
 	
-	# --- NOVO: Input de Ataque de Fogo (Tecla definida, ex: L) ---
+	# --- Input de Ataque de Fogo ---
 	if Input.is_action_just_pressed("fire_attack"):
 		if has_fire_power:
 			start_attack("fire")
@@ -90,65 +94,81 @@ func _physics_process(_delta: float) -> void:
 	move_and_slide()
 	update_animation(input_vector)
 
-# --- FUNÇÃO ATUALIZADA PARA RECEBER O TIPO DE ATAQUE ---
 func start_attack(type: String):
 	if is_attacking: return
 		
 	is_attacking = true
-	current_attack_type = type # Salva qual ataque é para usar no cálculo de dano
+	current_attack_type = type 
 	enemies_hit_this_attack.clear()
 	
-	# Gambiarra da escala (mantida)
+	# Gambiarra da escala
 	anim_sprite.scale = default_sprite_scale * 1.8
 	
-	# Define animação e cor
 	if type == "fire":
-		anim_sprite.play("attack_fire") # Certifique-se de ter criado essa animação (mesmo que duplicada)
-		anim_sprite.modulate = Color(1, 0.2, 0.2) # Fica Vermelho
-		print("[Player] LANÇA-CHAMAS ATIVADO!")
+		# --- LÓGICA DE PROJÉTIL ---
+		anim_sprite.play("attack_fire")
+		anim_sprite.modulate = Color(1, 0.2, 0.2) 
+		
+		# Espera um pouquinho (0.2s) para sincronizar com a animação antes de soltar a bola
+		await get_tree().create_timer(0.2).timeout
+		_spawn_projectile()
+		
 	else:
+		# --- LÓGICA CORPO A CORPO (NORMAL) ---
 		anim_sprite.play("attack_side")
-		anim_sprite.modulate = Color(1, 1, 1) # Cor normal
-	
-	attack_collision.set_deferred("disabled", false)
-	
-	await get_tree().physics_frame
-	_check_overlapping_bodies()
-
-# --- Lógica de Coletar o Item ---
-func collect_fire_power():
-	has_fire_power = true
-	print("[Player] PODER DE FOGO ADQUIRIDO! Aperte a nova tecla para usar.")
-	# Feedback visual rápido (pisca verde)
-	anim_sprite.modulate = Color.GREEN
-	await get_tree().create_timer(0.5).timeout
-	anim_sprite.modulate = Color.WHITE
-
-# --- Lógica de Dano Atualizada ---
-func deal_damage_to(body):
-	if body.is_in_group("Enemy") and body not in enemies_hit_this_attack:
+		anim_sprite.modulate = Color(1, 1, 1)
 		
-		# Define o dano baseado no golpe atual
-		var damage_to_deal = attack_damage
-		if current_attack_type == "fire":
-			damage_to_deal = fire_damage
-			
-		print("[PLAYER] Acertou: %s com ataque %s (Dano: %d)" % [body.name, current_attack_type, damage_to_deal])
-		
-		if body.has_method("take_damage"):
-			body.take_damage(damage_to_deal)
-			enemies_hit_this_attack.append(body)
+		# Liga a hitbox melee
+		attack_collision.set_deferred("disabled", false)
+		await get_tree().physics_frame
+		_check_overlapping_bodies()
 
-# --- Mantenha o resto das funções (overlap, animation_finished, etc) ---
+func _spawn_projectile():
+	# Verifica se a cena foi atribuída
+	if not projectile_scene:
+		print("[ERRO] Cena do projétil não atribuída no Inspector do Player!")
+		return
 
+	# Instancia o projétil
+	var projectile = projectile_scene.instantiate()
+	
+	# Define a posição inicial (no centro do player)
+	projectile.global_position = global_position
+	
+	# Calcula a direção baseado na última direção de movimento
+	var direction = last_move_vector
+	if direction == Vector2.ZERO:
+		direction = Vector2(1, 0) # Padrão direita se parado
+		if anim_sprite.flip_h: direction = Vector2(-1, 0) # Esquerda se flipado
+	
+	# --- CORREÇÃO AQUI ---
+	# Remova o sinal de menos (-). 
+	# Agora ele obedece a direção original (Frente).
+	projectile.direction = direction.normalized()
+	
+	# Adiciona na cena principal
+	get_tree().current_scene.add_child(projectile)
+
+# --- MÉTODOS DE ATAQUE CORPO A CORPO ---
 func _check_overlapping_bodies():
+	# Só verifica hitbox melee se for ataque normal
+	if current_attack_type != "normal": return
+	
 	var bodies = attack_area.get_overlapping_bodies()
 	for body in bodies:
 		deal_damage_to(body)
 
 func _on_attack_area_body_entered(body):
-	if is_attacking:
+	# Só verifica hitbox melee se for ataque normal
+	if is_attacking and current_attack_type == "normal":
 		deal_damage_to(body)
+
+func deal_damage_to(body):
+	if body.is_in_group("Enemy") and body not in enemies_hit_this_attack:
+		print("[PLAYER] Espada acertou: ", body.name)
+		if body.has_method("take_damage"):
+			body.take_damage(attack_damage)
+			enemies_hit_this_attack.append(body)
 
 func _on_animation_finished():
 	if is_attacking:
@@ -158,9 +178,17 @@ func _on_animation_finished():
 		
 		# Restaura escala e cor
 		anim_sprite.scale = default_sprite_scale
-		anim_sprite.modulate = Color(1, 1, 1) # Importante: tira o vermelho do fogo
+		anim_sprite.modulate = Color(1, 1, 1)
 		
 		update_animation(Vector2.ZERO)
+
+# --- Lógica de Coletar o Item ---
+func collect_fire_power():
+	has_fire_power = true
+	print("[Player] PODER DE FOGO ADQUIRIDO! Aperte a tecla configurada.")
+	anim_sprite.modulate = Color.GREEN
+	await get_tree().create_timer(0.5).timeout
+	anim_sprite.modulate = Color.WHITE
 
 func update_animation(input_vector: Vector2) -> void:
 	if is_attacking: return 
@@ -193,7 +221,6 @@ func take_damage(amount: int, source_position: Vector2 = position):
 	is_taking_damage = true
 	anim_sprite.modulate = Color(1, 0.4, 0.4)
 	get_tree().create_timer(damage_flash_time).timeout.connect(func ():
-		# Só volta pro branco se não estiver atacando com fogo (pra não bugar a cor no meio do golpe)
 		if not is_attacking or current_attack_type != "fire":
 			anim_sprite.modulate = Color(1, 1, 1)
 		is_taking_damage = false
@@ -203,3 +230,4 @@ func take_damage(amount: int, source_position: Vector2 = position):
 
 func handle_death():
 	print("[Player LOG] O jogador morreu!")
+	player_died.emit()

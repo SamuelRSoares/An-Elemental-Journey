@@ -106,5 +106,5 @@ func _on_attack_area_body_exited(body):
 func _on_hitbox_body_entered(body):
 	if body.is_in_group(grupoPlayer) and not damage_dealt_this_attack:
 		print("[Goblin LOG] Golpe acertou o jogador!")
-		body.take_damage(10, global_position)
+		body.take_damage(20, global_position)
 		damage_dealt_this_attack = true

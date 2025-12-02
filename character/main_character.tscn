@@ -1,9 +1,10 @@
-[gd_scene load_steps=15 format=3 uid="uid://de83ki2i2xhoy"]
+[gd_scene load_steps=16 format=3 uid="uid://de83ki2i2xhoy"]
 
 [ext_resource type="Script" uid="uid://dq3riw2w5fopt" path="res://character/main_character.gd" id="1_qt5ce"]
 [ext_resource type="Texture2D" uid="uid://dv5whbgadmr5p" path="res://sprites/direito.png" id="1_xdxtq"]
 [ext_resource type="Texture2D" uid="uid://xbo8xbi6lkei" path="res://sprites/player_attack/01-removebg-preview.png" id="2_2fj6y"]
 [ext_resource type="Texture2D" uid="uid://b2lca2561077g" path="res://sprites/correndo.png" id="2_qt5ce"]
+[ext_resource type="PackedScene" uid="uid://clt3bn0a5peee" path="res://character/fire_projectile.tscn" id="2_vs4ir"]
 [ext_resource type="Texture2D" uid="uid://cyb0jivtsfdj4" path="res://sprites/frente.png" id="3_k5mev"]
 [ext_resource type="Texture2D" uid="uid://b0gkqvvn30183" path="res://sprites/player_attack/1-removebg-preview.png" id="3_vs4ir"]
 [ext_resource type="Texture2D" uid="uid://b6cjqls36ltkv" path="res://sprites/player_attack/2-removebg-preview.png" id="4_y20ix"]
@@ -122,6 +123,7 @@ size = Vector2(434.79166, 110.416626)
 [node name="CharacterBody2D" type="CharacterBody2D" groups=["Player"]]
 scale = Vector2(0.15, 0.15)
 script = ExtResource("1_qt5ce")
+projectile_scene = ExtResource("2_vs4ir")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." groups=["Player"]]
 sprite_frames = SubResource("SpriteFrames_4ptrd")

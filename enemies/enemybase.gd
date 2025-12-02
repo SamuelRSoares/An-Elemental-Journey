@@ -1,6 +1,8 @@
 class_name EnemyBase
 extends CharacterBody2D
 
+signal enemy_died 
+
 @export var health: int = 60 # Ajustado para o Goblin aguentar 3 hits de 20
 @export var speed: float = 80.0
 @export var drop_item_scene: PackedScene 
@@ -113,6 +115,7 @@ func _on_animation_finished():
 	if current_state == State.DEAD:
 		if animated_sprite.animation == "dead":
 			print("[Enemy LOG] Inimigo morreu e vai desaparecer.")
+			enemy_died.emit()
 			queue_free()
 			
 	elif current_state == State.HURT:

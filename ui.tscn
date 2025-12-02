@@ -1,6 +1,17 @@
-[gd_scene load_steps=2 format=3 uid="uid://bvwi44xsm1hdf"]
+[gd_scene load_steps=6 format=3 uid="uid://bvwi44xsm1hdf"]
 
 [ext_resource type="PackedScene" uid="uid://ispfrgluegis" path="res://healthbar/health_bar.tscn" id="1_fyqef"]
+[ext_resource type="Script" uid="uid://t0qnysbpkpgd" path="res://game_over_screen.gd" id="2_m6e0p"]
+[ext_resource type="Script" uid="uid://dadoxklwgluxk" path="res://victory_screen.gd" id="3_27fn8"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_m6e0p"]
+font_size = 128
+font_color = Color(0.85490197, 0.64705884, 0.1254902, 1)
+outline_size = 20
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_27fn8"]
+font_size = 40
 
 [node name="UI" type="CanvasLayer"]
 
@@ -10,3 +21,99 @@ offset_top = -10.0
 offset_right = -1150.9998
 offset_bottom = -658.0
 scale = Vector2(0.2, 0.2)
+
+[node name="GameOverScreen" type="Control" parent="."]
+process_mode = 3
+visible = false
+self_modulate = Color(0, 0, 0, 1)
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_m6e0p")
+
+[node name="ColorRect" type="ColorRect" parent="GameOverScreen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.5019608)
+
+[node name="Label" type="Label" parent="GameOverScreen"]
+layout_mode = 0
+offset_left = 192.0
+offset_top = 128.0
+offset_right = 944.0
+offset_bottom = 362.0
+text = "GAME OVER"
+label_settings = SubResource("LabelSettings_m6e0p")
+horizontal_alignment = 1
+
+[node name="RestartButton" type="Button" parent="GameOverScreen"]
+layout_mode = 0
+offset_left = 247.0
+offset_top = 328.0
+offset_right = 913.0
+offset_bottom = 424.0
+theme_override_colors/font_color = Color(0.5372549, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 64
+text = "TENTAR NOVAMENTE
+"
+
+[node name="VictoryScreen" type="Control" parent="."]
+process_mode = 3
+visible = false
+self_modulate = Color(0, 0, 0, 1)
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("3_27fn8")
+
+[node name="ColorRect" type="ColorRect" parent="VictoryScreen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.5019608)
+
+[node name="Label" type="Label" parent="VictoryScreen"]
+layout_mode = 0
+offset_left = 192.0
+offset_top = 128.0
+offset_right = 944.0
+offset_bottom = 362.0
+text = "VOCÊ VENCEU"
+label_settings = SubResource("LabelSettings_m6e0p")
+horizontal_alignment = 1
+
+[node name="RestartButton" type="Button" parent="VictoryScreen"]
+layout_mode = 0
+offset_left = 288.0
+offset_top = 328.0
+offset_right = 954.0
+offset_bottom = 424.0
+theme_override_colors/font_color = Color(0.85490197, 0.64705884, 0.1254902, 1)
+theme_override_colors/font_pressed_color = Color(0.39607844, 0.9764706, 0.627451, 1)
+theme_override_colors/font_hover_color = Color(0.39685708, 0.97724265, 0.6276341, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 64
+text = "TENTAR NOVAMENTE
+"
+
+[node name="ScoreLabel" type="Label" parent="."]
+offset_left = 808.0
+offset_top = 40.0
+offset_right = 1068.0
+offset_bottom = 95.0
+text = "Pontos: 0 / 10"
+label_settings = SubResource("LabelSettings_27fn8")
