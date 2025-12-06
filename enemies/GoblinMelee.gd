@@ -76,14 +76,9 @@ func _attacking_state(delta: float):
 		else:
 			change_state(State.CHASING)
 
-# O _hurt_state na base já trata a animação, mas se quiser algo específico aqui, pode manter vazio
-# pois a base chama play_animation("hurt")
 func _hurt_state(_delta: float):
 	super._hurt_state(_delta)
 
-# --- ÁREAS (Detection e Attack Area) ---
-# Mantenha seus métodos _on_detection_area_body_entered, etc. exatamente como estão.
-# Apenas certifique-se que as conexões de sinal na aba "Node" do Godot estão feitas.
 
 func _on_detection_area_body_entered(body):
 	if body.is_in_group(grupoPlayer):
