@@ -1,4 +1,3 @@
-# GoblinMelee.gd
 extends EnemyBase
 
 @onready var detection_area: Area2D = $DetectionArea
@@ -9,7 +8,6 @@ var grupoPlayer = "Player"
 var damage_dealt_this_attack = false
 var player_in_attack_range = false
 
-# Controle de tempo de ataque
 var attack_timer: float = 0.0
 @export var attack_duration: float = 2.1
 @export var attack_impact_time: float = 0.98
@@ -19,9 +17,8 @@ var attack_started := false
 var attack_phase_done := false
 
 func _ready():
-	super._ready() # Importante chamar o _ready da base para adicionar ao grupo Enemy!
+	super._ready()
 
-# --- ESTADOS ---
 
 func _idle_state(_delta: float):
 	super._idle_state(_delta)
@@ -34,7 +31,6 @@ func _chasing_state(_delta: float):
 		change_state(State.IDLE)
 		return
 	
-	# Se chegar perto, ataca
 	if player_in_attack_range:
 		change_state(State.ATTACKING)
 		return
@@ -58,7 +54,6 @@ func _attacking_state(delta: float):
 
 	attack_timer += delta
 
-	# Lógica da Hitbox do Goblin (igual ao seu código original)
 	if not attack_phase_done and attack_timer >= attack_impact_time:
 		hitbox_collision_shape.set_deferred("disabled", false)
 		attack_phase_done = true
